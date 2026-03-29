@@ -1,0 +1,12 @@
+flowchart TD
+    User["User Browser"]
+    Nginx["nginx<br/>(Local VM — Load Balancer)"]
+    Monitor["monitor.sh<br/>CPU & Memory every 30s"]
+    LocalApp["Local Web App<br/>/var/www/html"]
+    GCPVM["GCP VM<br/>nginx serving index.html"]
+
+    User -->|"HTTP request"| Nginx
+    Nginx -->|"usage < 75%<br/>serve directly"| LocalApp
+    Nginx -->|"usage > 75%<br/>proxy_pass"| GCPVM
+    Monitor -->|"reconfigures nginx"| Nginx
+    Monitor -->|"provisions / terminates"| GCPVM
